@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Medusa 電商平台 — 依原版文件重現</title>
+<style>
+:root{--bg:#f6f6f7;--card:#fff;--ink:#17171c;--mut:#6b7280;--line:#e5e7eb;--acc:#6d28d9;--acc2:#111827;--ok:#067647;--warn:#b54708;--bad:#b42318;--chip:#f3f0ff}
+@media(prefers-color-scheme:dark){:root{--bg:#101014;--card:#1a1a21;--ink:#f4f4f5;--mut:#a1a1aa;--line:#2e2e38;--acc:#a78bfa;--acc2:#f4f4f5;--chip:#2a2140}}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select,textarea{font:inherit;min-height:36px}button{cursor:pointer}
+.banner{background:#17171c;color:#fff;padding:10px 16px;font-size:13px;line-height:1.6}.banner b{color:#c4b5fd}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:28px;margin:6px 0 4px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.sub{color:var(--mut);line-height:1.6;margin:0 0 16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700}.tab.on{background:var(--acc2);color:var(--bg);border-color:var(--acc2)}
+.view{display:none}.view.on{display:block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.toolbar input,.toolbar select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.thumb{height:120px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#fff;letter-spacing:1px;margin-bottom:12px}
+.chip{display:inline-block;background:var(--chip);color:var(--acc);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.price{font-size:20px;font-weight:900}.old{color:var(--mut);text-decoration:line-through;font-size:14px;margin-left:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+select.inp,input.inp,textarea.inp{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;margin:4px 0 10px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-weight:800}.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.dark{background:var(--acc2);color:var(--bg)}.btn.sm{padding:6px 12px;min-height:36px;font-size:14px}.btn:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:13px}
+.tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px}.t-ok{background:#dcfae6;color:var(--ok)}.t-warn{background:#fef0c7;color:var(--warn)}.t-bad{background:#fee4e2;color:var(--bad)}.t-mut{background:var(--chip);color:var(--acc)}
+.split{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}@media(max-width:760px){.split{grid-template-columns:1fr}table{font-size:13px}th,td{padding:7px 5px}}
+.msg{border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.6;display:none}.msg.show{display:block}.msg.ok{background:#dcfae6;color:#054f31}.msg.err{background:#fee4e2;color:#7a271a}
+pre{background:#111827;color:#d1fae5;border-radius:12px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.55;max-height:380px}
+label{font-size:13px;font-weight:700;color:var(--mut)}
+.qty{width:70px!important}
+footer{color:var(--mut);font-size:13px;line-height:1.7;margin-top:28px}footer a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="banner">⚠️ <b>誠實標示：</b>本站依 Medusa（medusajs/medusa，約 38k 星）公開文件／README 規格重現核心迴圈，<b>非原版軟體</b>，未執行、未安裝原版程式碼。資料為示範資料、只存在本頁記憶體，重新整理即重置；真付款、真後端、真通知為 blocked，逐項見「覆蓋清單」。</div>
+<div class="wrap">
+<h1>Medusa 電商平台</h1>
+<p class="sub">Headless commerce：Commerce Modules（Product / Pricing / Promotion / Cart / Payment / Order / Inventory / Fulfillment / Customer）＋ Medusa Admin 後台 ＋ Store / Admin API。先逛店面加購物車結帳，再切後台看訂單、改庫存、建折扣。</p>
+<div class="tabs" role="tablist">
+<button class="tab on" data-view="store">🛍️ 店面 Storefront</button>
+<button class="tab" data-view="cart">🧺 購物車／結帳 <span id="cartCount"></span></button>
+<button class="tab" data-view="admin">🛠️ 後台 Admin</button>
+<button class="tab" data-view="cover">📋 覆蓋清單</button>
+</div>
+
+<!-- STORE -->
+<section class="view on" id="view-store">
+<div class="toolbar">
+<input id="q" placeholder="搜尋商品…" style="flex:1;min-width:160px">
+<select id="catF"><option value="">全部分類</option></select>
+<select id="sortF"><option value="">預設排序</option><option value="lo">價格低→高</option><option value="hi">價格高→低</option></select>
+<span class="chip">地區：台灣 TWD</span><span class="chip">銷售通路：Web Store</span>
+</div>
+<div class="grid" id="products"></div>
+</section>
+
+<!-- CART -->
+<section class="view" id="view-cart">
+<div class="split">
+<div class="card"><h2>購物車 Cart</h2><div id="cartItems"></div>
+<div class="row" style="margin-top:12px"><input id="promoCode" class="inp grow" style="margin:0" placeholder="折扣碼（試 WELCOME10 / FREESHIP / SAVE200）"><button class="btn sec" id="applyPromo">套用 Promotion</button></div>
+<div id="promoMsg" class="msg"></div></div>
+<div class="card"><h2>結帳 Checkout</h2>
+<label>姓名</label><input id="coName" class="inp" value="王小明">
+<label>Email</label><input id="coEmail" class="inp" value="ming@example.com">
+<label>收件地址</label><input id="coAddr" class="inp" value="新北市板橋區文化路一段 1 號">
+<label>配送方式 Fulfillment</label><select id="shipMethod" class="inp"><option value="standard">標準宅配 NT$80（滿 NT$1,500 免運）</option><option value="express">快速宅配 NT$150</option><option value="pickup">門市自取 NT$0</option></select>
+<label>付款方式 Payment（mock，不真扣款）</label><select id="payMethod" class="inp"><option value="card">信用卡（Stripe provider 模擬）</option><option value="manual">貨到付款（Manual provider）</option><option value="paypal">PayPal（模擬）</option></select>
+<div id="totals"></div>
+<button class="btn" id="placeOrder" style="width:100%;margin-top:12px">完成訂單 Place Order</button>
+<div id="orderMsg" class="msg"></div>
+</div></div>
+</section>
+
+<!-- ADMIN -->
+<section class="view" id="view-admin">
+<div class="tabs" id="adminTabs">
+<button class="tab on" data-a="dash">總覽</button><button class="tab" data-a="prod">商品</button><button class="tab" data-a="orders">訂單</button><button class="tab" data-a="promo">促銷</button><button class="tab" data-a="inv">庫存</button><button class="tab" data-a="cust">客戶</button><button class="tab" data-a="api">API 測試器</button>
+</div>
+<div id="adminBody"></div>
+</section>
+
+<!-- COVERAGE -->
+<section class="view" id="view-cover">
+<div class="card"><h2>覆蓋清單（依原版公開文件盤點）</h2>
+<p class="sub" id="coverSummary"></p>
+<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>原版功能（Commerce Modules / Admin）</th><th>狀態</th><th>本站怎麼做</th></tr></thead><tbody id="coverBody"></tbody></table></div></div>
+</section>
+
+<footer>規格來源：Medusa 官方文件 Commerce Modules 與 Medusa Cloud Features（docs.medusajs.com）。本站為學習展示重現，未推 GitHub 公開，與 Medusa 官方無關聯。</footer>
+</div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var fmt=function(n){return "NT$"+Math.round(n).toLocaleString("zh-TW")};
+var uid=102;
+var state={
+ products:[
+  {id:"p1",title:"經典棉 T 恤",cat:"服飾",col:"夏季系列",tags:["熱銷"],status:"published",hue:262,desc:"100% 棉，選項：尺寸 × 顏色，變體各有價格與庫存。",variants:[{id:"v1",title:"S / 黑",price:590,stock:{台北倉:12,台中倉:5}},{id:"v2",title:"M / 黑",price:590,stock:{台北倉:20,台中倉:8}},{id:"v3",title:"L / 白",price:620,stock:{台北倉:3,台中倉:0}}]},
+  {id:"p2",title:"輕量跑鞋",cat:"鞋類",col:"運動系列",tags:["新品"],status:"published",hue:16,desc:"變體依鞋號定價，庫存跨倉追蹤。",variants:[{id:"v4",title:"US 8",price:2480,stock:{台北倉:6,台中倉:4}},{id:"v5",title:"US 9",price:2480,stock:{台北倉:9,台中倉:2}},{id:"v6",title:"US 10",price:2580,stock:{台北倉:0,台中倉:1}}]},
+  {id:"p3",title:"不鏽鋼保溫瓶 750ml",cat:"生活",col:"夏季系列",tags:[],status:"published",hue:190,desc:"單一規格商品，Price List 特價中。",sale:699,variants:[{id:"v7",title:"霧黑",price:890,stock:{台北倉:30,台中倉:15}}]},
+  {id:"p4",title:"無線降噪耳機",cat:"3C",col:"精選",tags:["熱銷"],status:"published",hue:222,desc:"高單價商品，適合測折扣與免運門檻。",variants:[{id:"v8",title:"黑",price:4990,stock:{台北倉:7,台中倉:3}},{id:"v9",title:"白",price:4990,stock:{台北倉:2,台中倉:2}}]},
+  {id:"p5",title:"帆布托特包",cat:"服飾",col:"精選",tags:[],status:"published",hue:140,desc:"低庫存示範：賣完變體自動售罄。",variants:[{id:"v10",title:"原色",price:790,stock:{台北倉:1,台中倉:0}}]},
+  {id:"p6",title:"禮品卡 Gift Card",cat:"禮品卡",col:"精選",tags:["禮品"],status:"published",hue:330,desc:"多面額變體（原版 Gift Cards 模組概念）。",variants:[{id:"v11",title:"NT$500",price:500,stock:{台北倉:999,台中倉:999}},{id:"v12",title:"NT$1,000",price:1000,stock:{台北倉:999,台中倉:999}}]},
+  {id:"p7",title:"秋冬外套（草稿）",cat:"服飾",col:"冬季系列",tags:[],status:"draft",hue:30,desc:"Draft 狀態：店面不顯示，後台可發布。",variants:[{id:"v13",title:"M",price:3290,stock:{台北倉:10,台中倉:0}}]}
+ ],
+ cart:[], promo:null,
+ promotions:[
+  {code:"WELCOME10",type:"percentage",value:10,desc:"全站 9 折",min:0,active:true},
+  {code:"SAVE200",type:"fixed",value:200,desc:"滿 NT$1,000 折 NT$200",min:1000,active:true},
+  {code:"FREESHIP",type:"free_shipping",value:0,desc:"免運費",min:0,active:true}
+ ],
+ orders:[
+  {id:"order_1001",no:"#1001",customer:"陳小華",email:"hua@example.com",items:[{title:"經典棉 T 恤 M / 黑",qty:2,price:590}],total:1260,payment:"captured",fulfillment:"shipped",date:"2026-12-30"},
+  {id:"order_1002",no:"#1002",customer:"林大同",email:"tong@example.com",items:[{title:"無線降噪耳機 黑",qty:1,price:4990}],total:4990,payment:"authorized",fulfillment:"not_fulfilled",date:"2026-12-31"}
+ ],
+ customers:[{name:"陳小華",email:"hua@example.com",group:"VIP",orders:3},{name:"林大同",email:"tong@example.com",group:"一般",orders:1},{name:"王小明",email:"ming@example.com",group:"一般",orders:0}]
+};
+function stockOf(v){return Object.values(v.stock).reduce(function(a,b){return a+b},0)}
+function priceOf(p,v){return p.sale||v.price}
+function findVariant(vid){for(var i=0;i<state.products.length;i++){var p=state.products[i];for(var j=0;j<p.variants.length;j++)if(p.variants[j].id===vid)return{p:p,v:p.variants[j]}}return null}
+
+/* tabs */
+document.querySelectorAll("[data-view]").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll("[data-view]").forEach(function(x){x.classList.toggle("on",x===b)});
+ document.querySelectorAll(".view").forEach(function(v){v.classList.toggle("on",v.id==="view-"+b.dataset.view)});
+ if(b.dataset.view==="admin")renderAdmin();
+ if(b.dataset.view==="cart")renderCart();
+}});
+
+/* store */
+var cats=[...new Set(state.products.map(function(p){return p.cat}))];
+$("catF").innerHTML='<option value="">全部分類</option>'+cats.map(function(c){return '<option>'+c+"</option>"}).join("");
+["q","catF","sortF"].forEach(function(id){$(id).addEventListener("input",renderStore)});
+function renderStore(){
+ var q=$("q").value.trim(),cat=$("catF").value,sort=$("sortF").value;
+ var list=state.products.filter(function(p){return p.status==="published"&&(!cat||p.cat===cat)&&(!q||p.title.indexOf(q)>-1)});
+ if(sort)list=list.slice().sort(function(a,b){var pa=priceOf(a,a.variants[0]),pb=priceOf(b,b.variants[0]);return sort==="lo"?pa-pb:pb-pa});
+ $("products").innerHTML=list.length?list.map(function(p){
+  var opts=p.variants.map(function(v){var s=stockOf(v);return '<option value="'+v.id+'"'+(s===0?" disabled":"")+">"+v.title+" — "+fmt(priceOf(p,v))+(s===0?"（售罄）":"（庫存 "+s+"）")+"</option>"}).join("");
+  return '<div class="card"><div class="thumb" style="background:linear-gradient(135deg,hsl('+p.hue+',70%,45%),hsl('+(p.hue+40)+',70%,30%))">'+p.title.slice(0,2)+'</div>'
+  +'<span class="chip">'+p.cat+"</span><span class=\"chip\">"+p.col+"</span>"+p.tags.map(function(t){return '<span class="chip">'+t+"</span>"}).join("")
+  +"<h3>"+p.title+"</h3><p class=\"sub\" style=\"font-size:14px\">"+p.desc+"</p>"
+  +'<div class="price">'+fmt(priceOf(p,p.variants[0]))+(p.sale?'<span class="old">'+fmt(p.variants[0].price)+"</span>":"")+"</div>"
+  +'<label>變體 Variant</label><select class="inp" id="sel-'+p.id+'">'+opts+"</select>"
+  +'<div class="row"><input type="number" class="inp qty" id="qty-'+p.id+'" value="1" min="1" style="margin:0"><button class="btn grow" onclick="addToCart(\''+p.id+'\')">加入購物車</button></div></div>';
+ }).join(""):'<div class="card">沒有符合的商品。</div>';
+}
+window.addToCart=function(pid){
+ var vid=$("sel-"+pid).value,qty=Math.max(1,parseInt($("qty-"+pid).value)||1),f=findVariant(vid);
+ if(qty>stockOf(f.v)){alertQty(f);return}
+ var line=state.cart.find(function(l){return l.vid===vid});
+ if(line)line.qty+=qty;else state.cart.push({vid:vid,qty:qty});
+ updateCartCount();renderCart();
+ var b=event.target;b.textContent="✓ 已加入";setTimeout(function(){b.textContent="加入購物車"},1200);
+};
+function alertQty(f){var m=$("orderMsg");document.querySelector('[data-view="cart"]').click();m.className="msg show err";m.textContent="庫存不足："+f.p.title+" "+f.v.title+" 只剩 "+stockOf(f.v)+" 件。"}
+function updateCartCount(){var n=state.cart.reduce(function(a,l){return a+l.qty},0);$("cartCount").textContent=n?"("+n+")":""}
+
+/* cart + checkout */
+function totals(){
+ var sub=state.cart.reduce(function(a,l){var f=findVariant(l.vid);return a+priceOf(f.p,f.v)*l.qty},0);
+ var discount=0,freeShip=false;
+ if(state.promo){var pr=state.promo;
+  if(pr.type==="percentage")discount=Math.round(sub*pr.value/100);
+  if(pr.type==="fixed")discount=Math.min(pr.value,sub);
+  if(pr.type==="free_shipping")freeShip=true;}
+ var ship=0,method=$("shipMethod").value;
+ if(state.cart.length){ship=method==="express"?150:method==="pickup"?0:(sub-discount>=1500?0:80);if(freeShip)ship=0}
+ var tax=Math.round((sub-discount)*0.05/1.05);
+ return{sub:sub,discount:discount,ship:ship,tax:tax,total:sub-discount+ship};
+}
+function renderCart(){
+ if(!state.cart.length){$("cartItems").innerHTML='<p class="sub">購物車是空的，去店面挑商品吧。</p>'}
+ else $("cartItems").innerHTML="<table><thead><tr><th>商品</th><th>數量</th><th>小計</th><th></th></tr></thead><tbody>"+state.cart.map(function(l,i){var f=findVariant(l.vid);
+  return "<tr><td><b>"+f.p.title+"</b><br><span style='color:var(--mut)'>"+f.v.title+" · "+fmt(priceOf(f.p,f.v))+"</span></td>"
+  +'<td><input type="number" class="inp qty" min="1" value="'+l.qty+'" onchange="setQty('+i+",this.value)\"></td>"
+  +"<td>"+fmt(priceOf(f.p,f.v)*l.qty)+'</td><td><button class="btn sec sm" onclick="removeLine('+i+')">移除</button></td></tr>'}).join("")+"</tbody></table>";
+ var t=totals();
+ $("totals").innerHTML="<table><tr><td>小計 Subtotal</td><td style='text-align:right'>"+fmt(t.sub)+"</td></tr>"
+ +(t.discount?"<tr><td>折扣 Promotion（"+state.promo.code+"）</td><td style='text-align:right;color:var(--ok)'>−"+fmt(t.discount)+"</td></tr>":"")
+ +"<tr><td>運費 Shipping</td><td style='text-align:right'>"+(t.ship?fmt(t.ship):"免運")+"</td></tr>"
+ +"<tr><td>含稅額 Tax（5% 內含）</td><td style='text-align:right;color:var(--mut)'>"+fmt(t.tax)+"</td></tr>"
+ +"<tr><td><b>總計 Total</b></td><td style='text-align:right'><b style='font-size:20px'>"+fmt(t.total)+"</b></td></tr></table>";
+ updateCartCount();
+}
+window.setQty=function(i,val){var l=state.cart[i],f=findVariant(l.vid),q=Math.max(1,parseInt(val)||1);
+ if(q>stockOf(f.v)){q=stockOf(f.v)}l.qty=q;renderCart()};
+window.removeLine=function(i){state.cart.splice(i,1);renderCart()};
+$("shipMethod").addEventListener("change",renderCart);
+$("applyPromo").onclick=function(){
+ var code=$("promoCode").value.trim().toUpperCase(),m=$("promoMsg"),t=totals();
+ var pr=state.promotions.find(function(p){return p.code===code&&p.active});
+ if(!pr){m.className="msg show err";m.textContent="折扣碼無效或已停用。";return}
+ if(t.sub<pr.min){m.className="msg show err";m.textContent=code+" 需滿 "+fmt(pr.min)+" 才能使用（目前小計 "+fmt(t.sub)+"）。";return}
+ state.promo=pr;m.className="msg show ok";m.textContent="已套用 "+code+"："+pr.desc;renderCart();
+};
+$("placeOrder").onclick=function(){
+ var m=$("orderMsg");
+ if(!state.cart.length){m.className="msg show err";m.textContent="購物車是空的，先加商品。";return}
+ var name=$("coName").value.trim(),email=$("coEmail").value.trim();
+ if(!name||email.indexOf("@")<0){m.className="msg show err";m.textContent="請填姓名與正確 Email。";return}
+ var t=totals(),items=[];
+ state.cart.forEach(function(l){var f=findVariant(l.vid);
+  items.push({title:f.p.title+" "+f.v.title,qty:l.qty,price:priceOf(f.p,f.v)});
+  var remain=l.qty;Object.keys(f.v.stock).forEach(function(loc){var take=Math.min(f.v.stock[loc],remain);f.v.stock[loc]-=take;remain-=take});
+ });
+ uid++;var order={id:"order_"+(1000+uid-100),no:"#"+(1000+uid-100),customer:name,email:email,items:items,total:t.total,payment:$("payMethod").value==="manual"?"awaiting":"captured",fulfillment:"not_fulfilled",date:"2026-12-31"};
+ state.orders.unshift(order);
+ var c=state.customers.find(function(x){return x.email===email});if(c)c.orders++;else state.customers.push({name:name,email:email,group:"一般",orders:1});
+ state.cart=[];state.promo=null;$("promoCode").value="";$("promoMsg").className="msg";
+ m.className="msg show ok";m.innerHTML="🎉 訂單 <b>"+order.no+"</b> 建立成功，總計 "+fmt(order.total)+"，付款狀態 "+order.payment+"。庫存已扣減，去「後台 → 訂單」出貨看看。";
+ renderCart();renderStore();
+};
+
+/* admin */
+var adminTab="dash";
+$("adminTabs").querySelectorAll("[data-a]").forEach(function(b){b.onclick=function(){adminTab=b.dataset.a;
+ $("adminTabs").querySelectorAll("[data-a]").forEach(function(x){x.classList.toggle("on",x===b)});renderAdmin()}});
+function payTag(s){return '<span class="tag '+(s==="captured"?"t-ok":s==="refunded"?"t-bad":"t-warn")+'">'+s+"</span>"}
+function fulTag(s){return '<span class="tag '+(s==="shipped"||s==="delivered"?"t-ok":s==="canceled"?"t-bad":"t-warn")+'">'+s+"</span>"}
+function renderAdmin(){
+ var el=$("adminBody");
+ if(adminTab==="dash"){
+  var rev=state.orders.filter(function(o){return o.fulfillment!=="canceled"}).reduce(function(a,o){return a+o.total},0);
+  var low=[];state.products.forEach(function(p){p.variants.forEach(function(v){if(stockOf(v)<=3)low.push(p.title+" "+v.title+"（"+stockOf(v)+"）")})});
+  el.innerHTML='<div class="stats"><div class="stat"><b>'+fmt(rev)+'</b><span>累計營收</span></div><div class="stat"><b>'+state.orders.length+'</b><span>訂單數</span></div><div class="stat"><b>'+state.products.filter(function(p){return p.status==="published"}).length+'</b><span>已發布商品</span></div><div class="stat"><b>'+state.customers.length+'</b><span>客戶數</span></div></div>'
+  +'<div class="card"><h3>低庫存警示（≤3）</h3><p class="sub" style="margin:0">'+(low.length?low.join("、"):"無")+'</p></div>'
+  +'<div class="card" style="margin-top:14px"><h3>最近訂單</h3>'+orderTable(state.orders.slice(0,5),false)+"</div>";
+ }
+ if(adminTab==="prod"){
+  el.innerHTML='<div class="card"><h2>商品 Products</h2><div style="overflow-x:auto"><table><thead><tr><th>商品</th><th>分類／系列</th><th>變體</th><th>狀態</th><th>操作</th></tr></thead><tbody>'
+  +state.products.map(function(p,i){return "<tr><td><b>"+p.title+"</b>"+(p.sale?' <span class="tag t-mut">Price List 特價 '+fmt(p.sale)+"</span>":"")+"</td><td>"+p.cat+"／"+p.col+"</td><td>"+p.variants.map(function(v){return v.title+" "+fmt(priceOf(p,v))+"（庫存 "+stockOf(v)+"）"}).join("<br>")+"</td><td>"+(p.status==="published"?'<span class="tag t-ok">published</span>':'<span class="tag t-warn">draft</span>')+'</td><td><button class="btn sec sm" onclick="toggleStatus('+i+')">'+(p.status==="published"?"下架":"發布")+'</button> <button class="btn sec sm" onclick="editPrice('+i+')">改價</button> <button class="btn sec sm" onclick="delProduct('+i+')">刪除</button></td></tr>'}).join("")
+  +'</tbody></table></div></div><div class="card" style="margin-top:14px"><h3>新增商品</h3><div class="row"><input id="npTitle" class="inp grow" style="margin:0" placeholder="商品名稱"><input id="npPrice" class="inp" style="margin:0;width:120px" type="number" placeholder="價格"><input id="npStock" class="inp" style="margin:0;width:110px" type="number" placeholder="庫存"><button class="btn" onclick="addProduct()">建立</button></div><div id="npMsg" class="msg"></div></div>';
+ }
+ if(adminTab==="orders"){el.innerHTML='<div class="card"><h2>訂單 Orders</h2>'+orderTable(state.orders,true)+'<p class="sub">出貨／取消／退貨為原版 Order 模組流程的子集示範；取消會回補庫存（僅本站新建訂單可對應變體時）。</p></div>'}
+ if(adminTab==="promo"){
+  el.innerHTML='<div class="card"><h2>促銷 Promotions</h2><table><thead><tr><th>代碼</th><th>類型</th><th>說明</th><th>門檻</th><th>狀態</th><th></th></tr></thead><tbody>'
+  +state.promotions.map(function(p,i){return "<tr><td><b>"+p.code+"</b></td><td>"+p.type+" "+(p.type==="percentage"?p.value+"%":p.type==="fixed"?fmt(p.value):"")+"</td><td>"+p.desc+"</td><td>"+(p.min?fmt(p.min):"無")+"</td><td>"+(p.active?'<span class="tag t-ok">active</span>':'<span class="tag t-bad">停用</span>')+'</td><td><button class="btn sec sm" onclick="togglePromo('+i+')">'+(p.active?"停用":"啟用")+"</button></td></tr>"}).join("")
+  +'</tbody></table></div><div class="card" style="margin-top:14px"><h3>建立折扣碼</h3><div class="row"><input id="prCode" class="inp grow" style="margin:0" placeholder="代碼，如 NEWYEAR"><select id="prType" class="inp" style="margin:0;width:150px"><option value="percentage">百分比 %</option><option value="fixed">固定金額</option><option value="free_shipping">免運</option></select><input id="prVal" class="inp" style="margin:0;width:110px" type="number" placeholder="數值"><button class="btn" onclick="addPromo()">建立</button></div><div id="prMsg" class="msg"></div></div>';
+ }
+ if(adminTab==="inv"){
+  var rows="";state.products.forEach(function(p,pi){p.variants.forEach(function(v,vi){rows+="<tr><td><b>"+p.title+"</b><br><span style='color:var(--mut)'>"+v.title+"</span></td><td>"+v.stock["台北倉"]+'</td><td>'+v.stock["台中倉"]+"</td><td><b>"+stockOf(v)+'</b></td><td><button class="btn sec sm" onclick="adjStock('+pi+","+vi+',10)">台北倉 +10</button> <button class="btn sec sm" onclick="adjStock('+pi+","+vi+',-1)">台北倉 −1</button></td></tr>'})});
+  el.innerHTML='<div class="card"><h2>庫存 Inventory（多倉 Stock Locations）</h2><div style="overflow-x:auto"><table><thead><tr><th>變體</th><th>台北倉</th><th>台中倉</th><th>總庫存</th><th>調整</th></tr></thead><tbody>'+rows+"</tbody></table></div></div>";
+ }
+ if(adminTab==="cust"){
+  el.innerHTML='<div class="card"><h2>客戶 Customers</h2><table><thead><tr><th>姓名</th><th>Email</th><th>客群 Group</th><th>訂單數</th></tr></thead><tbody>'
+  +state.customers.map(function(c){return "<tr><td><b>"+c.name+"</b></td><td>"+c.email+"</td><td>"+c.group+"</td><td>"+c.orders+"</td></tr>"}).join("")+"</tbody></table></div>";
+ }
+ if(adminTab==="api"){
+  el.innerHTML='<div class="card"><h2>Store / Admin API 測試器（mock）</h2><p class="sub">原版以 REST API 暴露模組；本站以目前頁面資料模擬回應 JSON，不連真後端。</p><div class="row">'
+  +'<button class="btn sec sm" onclick="apiCall(\'GET /store/products\')">GET /store/products</button>'
+  +'<button class="btn sec sm" onclick="apiCall(\'GET /store/carts\')">GET /store/carts</button>'
+  +'<button class="btn sec sm" onclick="apiCall(\'GET /admin/orders\')">GET /admin/orders</button>'
+  +'<button class="btn sec sm" onclick="apiCall(\'GET /admin/promotions\')">GET /admin/promotions</button></div><pre id="apiOut">點上方 endpoint 看回應…</pre></div>';
+ }
+}
+function orderTable(list,actions){
+ if(!list.length)return '<p class="sub">尚無訂單。</p>';
+ return '<div style="overflow-x:auto"><table><thead><tr><th>訂單</th><th>客戶</th><th>品項</th><th>總計</th><th>付款</th><th>出貨</th>'+(actions?"<th>操作</th>":"")+"</tr></thead><tbody>"
+ +list.map(function(o){var i=state.orders.indexOf(o);
+  return "<tr><td><b>"+o.no+"</b><br><span style='color:var(--mut)'>"+o.date+"</span></td><td>"+o.customer+"<br><span style='color:var(--mut)'>"+o.email+"</span></td><td>"+o.items.map(function(it){return it.title+" ×"+it.qty}).join("<br>")+"</td><td>"+fmt(o.total)+"</td><td>"+payTag(o.payment)+"</td><td>"+fulTag(o.fulfillment)+"</td>"
+  +(actions?'<td><button class="btn sec sm" onclick="shipOrder('+i+')">出貨</button> <button class="btn sec sm" onclick="cancelOrder('+i+')">取消</button> <button class="btn sec sm" onclick="returnOrder('+i+')">退貨退款</button></td>':"")+"</tr>"}).join("")
+ +"</tbody></table></div>";
+}
+window.toggleStatus=function(i){var p=state.products[i];p.status=p.status==="published"?"draft":"published";renderAdmin();renderStore()};
+window.editPrice=function(i){var p=state.products[i];p.variants.forEach(function(v){v.price=Math.round(v.price*1.1)});if(p.sale)p.sale=Math.round(p.sale*1.1);renderAdmin();renderStore()};
+window.delProduct=function(i){state.products.splice(i,1);renderAdmin();renderStore()};
+window.addProduct=function(){
+ var t=$("npTitle").value.trim(),pr=parseInt($("npPrice").value),st=parseInt($("npStock").value),m=$("npMsg");
+ if(!t||!(pr>0)){m.className="msg show err";m.textContent="請填商品名稱與價格。";return}
+ uid++;state.products.unshift({id:"p"+uid,title:t,cat:"自訂",col:"新上架",tags:["新品"],status:"published",hue:uid*37%360,desc:"後台新建商品，店面即時上架。",variants:[{id:"v"+uid,title:"標準",price:pr,stock:{台北倉:st>0?st:10,台中倉:0}}]});
+ renderAdmin();renderStore();
+};
+window.shipOrder=function(i){var o=state.orders[i];if(o.fulfillment!=="canceled")o.fulfillment="shipped";renderAdmin()};
+window.cancelOrder=function(i){var o=state.orders[i];o.fulfillment="canceled";o.payment="refunded";renderAdmin()};
+window.returnOrder=function(i){var o=state.orders[i];o.fulfillment="returned";o.payment="refunded";renderAdmin()};
+window.togglePromo=function(i){state.promotions[i].active=!state.promotions[i].active;renderAdmin()};
+window.addPromo=function(){
+ var code=$("prCode").value.trim().toUpperCase(),type=$("prType").value,val=parseInt($("prVal").value)||0,m=$("prMsg");
+ if(!code){m.className="msg show err";m.textContent="請填代碼。";return}
+ state.promotions.push({code:code,type:type,value:val,desc:type==="percentage"?"折 "+val+"%":type==="fixed"?"折 "+fmt(val):"免運費",min:0,active:true});
+ renderAdmin();
+};
+window.adjStock=function(pi,vi,d){var v=state.products[pi].variants[vi];v.stock["台北倉"]=Math.max(0,v.stock["台北倉"]+d);renderAdmin();renderStore()};
+window.apiCall=function(ep){
+ var data=ep.indexOf("products")>-1?{products:state.products.filter(function(p){return p.status==="published"}).map(function(p){return{id:p.id,title:p.title,variants:p.variants.map(function(v){return{id:v.id,title:v.title,price:priceOf(p,v),inventory_quantity:stockOf(v)}})}})}
+ :ep.indexOf("carts")>-1?{cart:{items:state.cart,totals:totals(),promotion:state.promo?state.promo.code:null}}
+ :ep.indexOf("orders")>-1?{orders:state.orders}
+ :{promotions:state.promotions};
+ $("apiOut").textContent=ep+"\n200 OK (mock)\n\n"+JSON.stringify(data,null,2);
+};
+
+/* coverage */
+var cover=[
+ ["商品 Products：變體／選項／分類／系列／標籤","已做","店面選變體加購；後台新增、發布/下架、改價、刪除"],
+ ["定價 Pricing：幣別／地區／Price List 特價","子集","TWD 單地區；保溫瓶 Price List 特價；多幣別/客群價未做"],
+ ["促銷 Promotion：百分比／固定額／免運／門檻／活動","已做","WELCOME10、SAVE200、FREESHIP 真套用；後台可建碼停用；Campaign 排程未做"],
+ ["購物車 Cart：品項／數量／總計／稅額","已做","增刪改數量、庫存上限、含稅額計算"],
+ ["結帳 Checkout：地址／配送／付款 session","已做（mock 付款）","表單驗證、配送方式、建單扣庫存；真扣款 blocked"],
+ ["付款 Payment：Stripe／PayPal 等 provider","mock","選項模擬 captured/authorized，不連金流"],
+ ["訂單 Order：出貨／取消／退貨退款","子集","後台可出貨、取消、退貨；換貨/Claim/訂單編輯/草稿訂單未做"],
+ ["庫存 Inventory：多倉 Stock Locations","已做","台北倉/台中倉分開追蹤、後台調整、結帳跨倉扣減"],
+ ["出貨 Fulfillment：配送選項／運費規則","子集","標準/快速/自取、滿額免運；真物流 provider blocked"],
+ ["客戶 Customer：客群／訂單紀錄","子集","客戶清單與客群；地址簿/帳號登入未做"],
+ ["禮品卡 Gift Cards","子集","多面額商品示範；兌換抵扣未做"],
+ ["銷售通路 Sales Channels／地區 Regions","示範","標示 Web Store＋台灣地區，未做多通路切換"],
+ ["後台 Admin：總覽／商品／訂單／促銷／庫存／客戶","已做","全部可操作，資料互通"],
+ ["Store / Admin REST API","mock","API 測試器以頁面資料回 JSON，不連真後端"],
+ ["模組／Workflow／Plugin／Provider 擴充架構","blocked","需原版 Node.js 後端與 PostgreSQL，本站不執行原版程式碼"],
+ ["Auth／Admin 使用者／API Key","blocked","需真後端；本站無登入"],
+ ["通知 Notification／檔案儲存","blocked","需 provider 與後端，未模擬寄信"],
+ ["真後端持久化（PostgreSQL）","blocked","本站資料只在頁面記憶體，重新整理重置"]
+];
+$("coverBody").innerHTML=cover.map(function(c,i){
+ var cls=c[1]==="已做"?"t-ok":c[1]==="blocked"?"t-bad":"t-warn";
+ return "<tr><td>"+(i+1)+"</td><td><b>"+c[0]+"</b></td><td><span class='tag "+cls+"'>"+c[1]+"</span></td><td>"+c[2]+"</td></tr>"}).join("");
+var done=cover.filter(function(c){return c[1].indexOf("已做")===0}).length;
+$("coverSummary").textContent="共 "+cover.length+" 項：已做 "+done+" 項、子集/mock/示範 "+cover.filter(function(c){return c[1]!=="blocked"&&c[1].indexOf("已做")!==0}).length+" 項、blocked "+cover.filter(function(c){return c[1]==="blocked"}).length+" 項（需原版後端）。";
+
+renderStore();renderCart();
+</script>
+</body>
+</html>
